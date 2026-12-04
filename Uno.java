@@ -14,91 +14,40 @@ import java.util.Collections;
 
 public class Uno extends Application 
 {
-    //card class 
-    static abstract class Card 
+    private final ArrayList<Card> deck = new ArrayList<>();
+    private final ArrayList<Card> playerHand = new ArrayList<>();
+    private Card topCard;
+    private String activeColor;
+
+    //card deck
+    private void buildDeck() 
     {
-        private final String color;
+        deck.clear();
+        String[] colors = {"RED", "YELLOW", "GREEN", "BLUE"};
+        String[] actions = {"SKIP", "REVERSE", "DRAW_TWO"};
 
-        public Card(String color) 
-        {this.color = color;}
-
-        public String getColor() 
-        {return color;}
-
-        public abstract String getLabel();
-
-        public abstract boolean canPlayOn(Card topCard, String activeColor);
-
-        @Override
-        public String toString() 
-        {return color + " " + getLabel();}
-    }
-
-    static class NumberCard extends Card 
-    {
-        private final int number;
-
-        public NumberCard(String color, int number) 
+        for (String color : colors) 
         {
-            super(color);
-            this.number = number;
-        }
-
-        public int getNumber() 
-        {return number;}
-
-        @Override
-        public String getLabel() 
-        {return String.valueOf(number);}
-
-        @Override
-        public boolean canPlayOn(Card topCard, String activeColor) 
-        {
-            if (getColor().equals(activeColor)) 
-            {return true;}
-
-            if (topCard instanceof NumberCard) 
+            deck.add(new NumberCard(color, 0));
+            for (int n = 1; n <= 9; n++) 
             {
-                NumberCard other = (NumberCard) topCard;
-                return this.number == other.number;
+                deck.add(new NumberCard(color, n));
+                deck.add(new NumberCard(color, n));
             }
-            return false;
-        }
-    }
-
-    static class SpecialCard extends Card 
-    {
-        private final String action; // SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR
-
-        public SpecialCard(String color, String action) 
-        {
-            super(isWildAction(action) ? "WILD" : color);
-            this.action = action;
-        }
-
-        public String getAction() 
-        {return action;}
-
-        public static boolean isWildAction(String action) 
-        {return "WILD".equals(action) || "WILD_DRAW_FOUR".equals(action);}
-
-        @Override
-        public String getLabel() 
-        {return action;}
-
-        @Override
-        public boolean canPlayOn(Card topCard, String activeColor) 
-        {
-            if (isWildAction(action) || getColor().equals(activeColor)) 
-            {return true;}
-
-            if (topCard instanceof SpecialCard) 
+            for (String action : actions) 
             {
-                SpecialCard other = (SpecialCard) topCard;
-                return this.action.equals(other.action);
+                deck.add(new SpecialCard(color, action));
+                deck.add(new SpecialCard(color, action));
             }
-            return false;
         }
+
+        for (int i = 0; i < 4; i++) 
+        {
+            deck.add(new SpecialCard("WILD", "WILD"));
+            deck.add(new SpecialCard("WILD", "WILD_DRAW_FOUR"));
+        }
+
+        Collections.shuffle(deck);
     }
 
 
@@ -108,15 +57,71 @@ public class Uno extends Application
         //game title and labels
         Label titleLabel = new Label("UNO");
         Label statusLabel = new Label("Welcome! Click Start to begin.");
+        Label topCardLabel = new Label("Top Card: None");
+        Label handLabel = new Label("Hand: 0 cards");
+
+        //game buttons
         Button rulesButton = new Button("Game Rules");
         Button startButton = new Button("Start Game");
+        Button drawButton = new Button("Draw Card");
+        drawButton.setDisable(true);
 
-        rulesButton.setOnAction(e -> statusLabel.setText("Here are the game rules..."));
-        startButton.setOnAction(e -> statusLabel.setText("Game started!"));
+        //rules button mechanics
+        rulesButton.setOnAction(e ->statusLabel.setText
+            ("Match the top card's color, number, or special action."));
+        
+        //start game button mechanics
+        startButton.setOnAction(e -> {
+            buildDeck();
+            playerHand.clear();
+            for (int i = 0; i < 7; i++) 
+            {
+                if (!deck.isEmpty()) 
+                {
+                    playerHand.add(deck.remove(deck.size() - 1));
+                }
+            }
+
+            topCard = deck.remove(deck.size() - 1);
+            while (topCard instanceof SpecialCard) 
+            {
+                deck.add(0, topCard);
+                topCard = deck.remove(deck.size() - 1);
+            }
+            activeColor = topCard.getColor();
+
+            drawButton.setDisable(false);
+            topCardLabel.setText("Top Card: " + topCard + " (Color: " + activeColor + ")");
+            handLabel.setText("Hand: " + playerHand + " (" + playerHand.size() + " cards)");
+            statusLabel.setText("Game started! " + deck.size() + " cards left in deck.");
+        });
+
+        //draw card button mechanics
+        drawButton.setOnAction(e -> {
+            if (!deck.isEmpty()) 
+            {
+                Card drawn = deck.remove(deck.size() - 1);
+                playerHand.add(drawn);
+                handLabel.setText("Hand: " + playerHand + " (" + playerHand.size() + " cards)");
+                statusLabel.setText("Drew " + drawn + ". (" + deck.size() + " cards left)");
+            } 
+
+            else 
+            {statusLabel.setText("No cards left in deck!");}
+        });
 
         //game window layout
         VBox root = new VBox(15);
-        root.getChildren().addAll(titleLabel, statusLabel, rulesButton, startButton);
+        root.getChildren().addAll(
+            //game title and labels
+            titleLabel,
+            statusLabel,
+            topCardLabel,
+            handLabel,
+            rulesButton,
+            startButton,
+            drawButton
+        );
 
         Scene scene = new Scene(root, 500, 350);
         scene.setFill(Color.LIGHTGREEN);
@@ -124,8 +129,6 @@ public class Uno extends Application
         primaryStage.setTitle("UNO");
         primaryStage.setScene(scene);
         primaryStage.show();
-
-
 
     }
 
