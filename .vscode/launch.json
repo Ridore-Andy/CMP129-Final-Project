@@ -6,7 +6,9 @@
     "name": "Run JavaFX (current Java file)",
     "request": "launch",
     "mainClass": "Uno",
-    "vmArgs": "--module-path \"C:\\Users\\arido\\Downloads\\openjfx-27.0.1.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1.1\\lib\" --add-modules javafx.controls"
+    "vmArgs": "--module-path \"C:\\Users\\ridore.andy\\Downloads\\openjfx-27.0.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1\\lib\" --add-modules javafx.controls"
   }
+  //personal \"C:\\Users\\arido\\Downloads\\openjfx-27.0.1.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1.1\\lib\"
+  //virtual machine \"C:\\Users\\ridore.andy\\Downloads\\openjfx-27.0.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1\\lib\"
 ]
 }

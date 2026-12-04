@@ -13,6 +13,7 @@ import javafx.scene.text.TextAlignment;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.effect.DropShadow;
 
 //java util imports
 import java.util.ArrayList;
@@ -24,6 +25,8 @@ public class Uno extends Application
 
     private final ArrayList<Card> deck = new ArrayList<>();
     private final ArrayList<Card> playerHand = new ArrayList<>();
+    private final ArrayList<Card> computerHand = new ArrayList<>();
+
 
     private String activeColor = "RED";
 
@@ -34,7 +37,7 @@ public class Uno extends Application
     {
         deck.clear();
         String[] colors = {"RED", "YELLOW", "GREEN", "BLUE"};
-        String[] actions = {"SKIP", "REVERSE", "DRAW_TWO"};
+        String[] actions = {"SKIP", "REVERSE", "DRAW TWO"};
 
         for (String color : colors) 
         {
@@ -54,19 +57,74 @@ public class Uno extends Application
         for (int i = 0; i < 4; i++) 
         {
             deck.add(new SpecialCard("WILD", "WILD"));
-            deck.add(new SpecialCard("WILD", "WILD_DRAW_FOUR"));
+            deck.add(new SpecialCard("WILD", "DRAW FOUR"));
         }
 
         Collections.shuffle(deck);
     }
 
+    //dealing cards to player and computer
+    private void dealCards() 
+    {
+        playerHand.clear();
+        for (int i = 0; i < 7; i++) 
+        {playerHand.add(deck.remove(deck.size() - 1));}
+
+        computerHand.clear();
+        for (int i = 0; i < 7; i++) 
+        {computerHand.add(deck.remove(deck.size() - 1));}
+    }
+
+    //drawing cards from the deck
+    private void drawCard(ArrayList<Card> hand) 
+    {
+        if (!deck.isEmpty()) 
+        {hand.add(deck.remove(deck.size() - 1));}
+
+        else if (deck.isEmpty()) 
+        {System.out.println("Deck is empty. Cannot draw a card.");}
+
+
+    }
+
+    //setting the top card
+    private void setTopCard(Card card) 
+    {
+        topCard = card;
+        activeColor = card.getColor();
+    }
+
+    //computer's turn
+    private void computerTurn()
+    {
+        for (Card card : computerHand) 
+        {
+            if (card.canPlayOn(topCard, activeColor)) 
+            {
+                computerHand.remove(card);
+                setTopCard(card);
+                System.out.println("Computer played: " + card.getLabel() + " (" + card.getColor() + ")");
+                return;
+            }
+        }
+        drawCard(computerHand);
+        System.out.println("Computer drew a card.");
+    }
+
+    //player's turn
+
+
     //creating the cards for ui
     private StackPane createCardSlot(double width, double height, String labelText) 
     {
+        DropShadow shadow = new DropShadow();
+        shadow.setOffsetY(4);
+
         Rectangle box = new Rectangle(width, height);
         box.setFill(Color.WHITE);
         box.setStroke(Color.BLACK);
         box.setStrokeWidth(1.2);
+        box.setEffect(shadow);
 
         StackPane slot = new StackPane();
         slot.getChildren().add(box);
@@ -78,13 +136,19 @@ public class Uno extends Application
     @Override 
     public void start(Stage primaryStage) 
     {
+       
+        /*//sound button
+        Button soundButton = new Button("Sound");
+        HBox soundButtonBox = new HBox(soundButton);
+        soundButtonBox.setAlignment(Pos.TOP_RIGHT);*/
+
         //computer card slots
         Label computerLabel = new Label("Computer");
         HBox computerHand = new HBox(8);
         computerHand.setAlignment(Pos.CENTER);
         for (int i = 0; i < 7; i++) 
         {
-            computerHand.getChildren().add(createCardSlot(68, 108, ""));
+            computerHand.getChildren().add(createCardSlot(55, 90, ""));
         }
 
         VBox topSection = new VBox(8, computerLabel, computerHand);
@@ -99,6 +163,13 @@ public class Uno extends Application
         turnInfoLabel.setAlignment(Pos.CENTER);
 
         Button newGameButton = new Button("New Game");
+        newGameButton.setOnAction(e -> //event actions for button
+        {
+            buildDeck();
+            dealCards();
+            setTopCard(deck.remove(deck.size() - 1));
+            turnInfoLabel.setText("New game started.\nYour turn.");
+        });
 
         VBox middleColumn = new VBox(22, turnInfoLabel, newGameButton);
         middleColumn.setAlignment(Pos.CENTER);
@@ -106,8 +177,9 @@ public class Uno extends Application
         HBox centerBox = new HBox(24, drawCardSlot, middleColumn, topCardSlot);
         centerBox.setAlignment(Pos.CENTER);
         centerBox.setPadding(new Insets(14));
-        centerBox.setMaxWidth(450);
-        centerBox.setStyle("-fx-border-color: black; -fx-border-width: 1.2; -fx-background-color: white;");
+        centerBox.setMaxWidth(400);
+        centerBox.setMaxHeight(200);
+        centerBox.setStyle("-fx-border-color: black; -fx-border-width: 2.5; -fx-background-color: lightgray;");
 
         //player card slots
         HBox playerHand = new HBox(8);
@@ -124,8 +196,9 @@ public class Uno extends Application
 
         //base layout
         BorderPane root = new BorderPane();
+
         root.setPadding(new Insets(16, 24, 16, 24));
-        root.setStyle("-fx-background-color: white;");
+        root.setStyle("-fx-background-color: tomato;");
         root.setTop(topSection);
         root.setCenter(centerBox);
         root.setBottom(bottomSection);

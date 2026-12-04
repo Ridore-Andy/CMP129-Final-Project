@@ -12,7 +12,7 @@ public class SpecialCard extends Card
     {return action;}
 
     public static boolean isWildAction(String action) 
-    {return "WILD".equals(action) || "WILD_DRAW_FOUR".equals(action);}
+    {return "WILD".equals(action) || "DRAW FOUR".equals(action);}
 
     public String getLabel() 
     {return action;}
