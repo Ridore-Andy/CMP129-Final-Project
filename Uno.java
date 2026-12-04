@@ -15,9 +15,12 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.effect.DropShadow;
 
+
 //java util imports
 import java.util.ArrayList;
 import java.util.Collections;
+import java.io.File;
+
 
 
 public class Uno extends Application 
@@ -83,7 +86,11 @@ public class Uno extends Application
 
         else if (deck.isEmpty()) 
         {System.out.println("Deck is empty. Cannot draw a card.");}
+    }
 
+    //refill deck from discard pile
+    private void refillDeck()
+    {
 
     }
 
@@ -94,24 +101,17 @@ public class Uno extends Application
         activeColor = card.getColor();
     }
 
-    //computer's turn
+    //computer actions
     private void computerTurn()
     {
-        for (Card card : computerHand) 
-        {
-            if (card.canPlayOn(topCard, activeColor)) 
-            {
-                computerHand.remove(card);
-                setTopCard(card);
-                System.out.println("Computer played: " + card.getLabel() + " (" + card.getColor() + ")");
-                return;
-            }
-        }
-        drawCard(computerHand);
-        System.out.println("Computer drew a card.");
+        
     }
 
     //player's turn
+    private void playerTurn()
+    {
+        
+    }
 
 
     //creating the cards for ui
@@ -123,7 +123,7 @@ public class Uno extends Application
         Rectangle box = new Rectangle(width, height);
         box.setFill(Color.WHITE);
         box.setStroke(Color.BLACK);
-        box.setStrokeWidth(1.2);
+        box.setStrokeWidth(2);
         box.setEffect(shadow);
 
         StackPane slot = new StackPane();
@@ -137,10 +137,14 @@ public class Uno extends Application
     public void start(Stage primaryStage) 
     {
        
-        /*//sound button
+        /*//sound and sound button
+        File soundFile = new File("src/sound/uno_sound.mp3");
+        Media sound = new Media(soundFile.toURI().toString());
+        MediaPlayer soundPlayer = new MediaPlayer(sound);*/
+
         Button soundButton = new Button("Sound");
         HBox soundButtonBox = new HBox(soundButton);
-        soundButtonBox.setAlignment(Pos.TOP_RIGHT);*/
+        soundButtonBox.setAlignment(Pos.TOP_RIGHT);
 
         //computer card slots
         Label computerLabel = new Label("Computer");
@@ -151,7 +155,7 @@ public class Uno extends Application
             computerHand.getChildren().add(createCardSlot(55, 90, ""));
         }
 
-        VBox topSection = new VBox(8, computerLabel, computerHand);
+        VBox topSection = new VBox(8, soundButtonBox, computerLabel, computerHand);
         topSection.setAlignment(Pos.CENTER);
 
         //table box with draw card, turn text, New Game, and top card
@@ -171,13 +175,19 @@ public class Uno extends Application
             turnInfoLabel.setText("New game started.\nYour turn.");
         });
 
-        VBox middleColumn = new VBox(22, turnInfoLabel, newGameButton);
+        Button rulesButton = new Button("Rules");
+        rulesButton.setOnAction(e -> //event actions for button
+        {
+            turnInfoLabel.setText("UNO Rules:\n1. Match the top card by color or number.\n2. Special cards have unique actions.\n3. First to empty hand wins.");
+        });
+
+        VBox middleColumn = new VBox(22, turnInfoLabel, newGameButton, rulesButton);
         middleColumn.setAlignment(Pos.CENTER);
 
         HBox centerBox = new HBox(24, drawCardSlot, middleColumn, topCardSlot);
         centerBox.setAlignment(Pos.CENTER);
         centerBox.setPadding(new Insets(14));
-        centerBox.setMaxWidth(400);
+        centerBox.setMaxWidth(500);
         centerBox.setMaxHeight(200);
         centerBox.setStyle("-fx-border-color: black; -fx-border-width: 2.5; -fx-background-color: lightgray;");
 
