@@ -70,17 +70,7 @@ public class Uno extends Application
 
         StackPane slot = new StackPane();
         slot.getChildren().add(box);
-
-        /* 
-        if (labelText != null && !labelText.isEmpty()) 
-        {
-            Label text = new Label(labelText);
-            text.setWrapText(true);
-            text.setTextAlignment(TextAlignment.CENTER);
-            text.setAlignment(Pos.CENTER);
-            slot.getChildren().add(text);
-        }
-        */
+        
         return slot;
     }
 
