@@ -12,6 +12,7 @@ public abstract class Card
 
     public abstract boolean canPlayOn(Card topCard, String activeColor);
 
+
     public String toString() 
     {return color + " " + getLabel();}
 }

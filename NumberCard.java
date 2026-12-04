@@ -11,6 +11,7 @@ public class NumberCard extends Card
     public int getNumber() 
     {return number;}
 
+
     public String getLabel() 
     {return String.valueOf(number);}
 

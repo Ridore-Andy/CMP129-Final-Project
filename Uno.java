@@ -6,6 +6,8 @@ import javafx.scene.control.Label;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import javafx.scene.shape.Rectangle;
+import javafx.scene.layout.StackPane;
 
 //java util imports
 import java.util.ArrayList;
@@ -14,10 +16,13 @@ import java.util.Collections;
 
 public class Uno extends Application 
 {
+
     private final ArrayList<Card> deck = new ArrayList<>();
     private final ArrayList<Card> playerHand = new ArrayList<>();
+
+    private String activeColor = "RED";
+
     private Card topCard;
-    private String activeColor;
 
     //card deck
     private void buildDeck() 
@@ -49,7 +54,7 @@ public class Uno extends Application
 
         Collections.shuffle(deck);
     }
-
+    
 
     @Override 
     public void start(Stage primaryStage) 
@@ -134,5 +139,6 @@ public class Uno extends Application
 
     public static void main(String[] args)
     {launch(args);}
- 
+
 }
+
