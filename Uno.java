@@ -22,7 +22,7 @@ import java.util.Collections;
 
 public class Uno extends Application 
 {
-    //
+    //instance variables
     private final ArrayList<Card> deck = new ArrayList<>();
     private final ArrayList<Card> playerHand = new ArrayList<>();
     private final ArrayList<Card> computerHand = new ArrayList<>();
@@ -114,12 +114,13 @@ public class Uno extends Application
     {
         String[] colors = {"RED", "YELLOW", "GREEN", "BLUE"};
         int[] counts = new int[4];
-        for (Card c : hand) 
+        for (int i = 0; i < hand.size(); i++) 
         {
-            for (int i = 0; i < colors.length; i++) 
+            String cardColor = hand.get(i).getColor();
+            for (int j = 0; j < colors.length; j++) 
             {
-                if (colors[i].equals(c.getColor())) 
-                {counts[i]++;}
+                if (colors[j].equals(cardColor)) 
+                {counts[j]++;}
             }
         }
         int bestIdx = 0;
@@ -128,53 +129,76 @@ public class Uno extends Application
             if (counts[i] > counts[bestIdx]) 
             {bestIdx = i;}
         }
+
         return colors[bestIdx];
     }
 
+    //choosing wild card color
+    private String chooseWildColor(boolean playedByPlayer)
+    {
+        if (playedByPlayer)
+        {return pickColor(playerHand);}
+        else
+        {return pickColor(computerHand);}
+    }
+
     //special card actions
-    private boolean applyCardEffect(Card playedCard, boolean playedByPlayer) {
+    private boolean applyCardEffect(Card playedCard, boolean playedByPlayer) 
+    {
         boolean grantsExtraTurn = false;
 
         if (playedCard instanceof SpecialCard) 
         {
-            SpecialCard special = (SpecialCard) playedCard;
-            String action = special.getAction();
-            ArrayList<Card> opponentHand = playedByPlayer ? computerHand : playerHand;
-            String opponentName = playedByPlayer ? "Computer" : "Player";
-            String actorName = playedByPlayer ? "Player" : "Computer";
+            ArrayList<Card> opponentHand;
+            String opponentName;
+            String actorName;
 
-            if ("WILD".equals(action)) 
+            if (playedByPlayer)
             {
-                activeColor = playedByPlayer ? "BLUE" : pickColor(computerHand);
-                turnInfoLabel.setText(actorName + " played WILD (" + activeColor + ").");
-            } 
-            else if ("DRAW FOUR".equals(action)) 
+                opponentHand = computerHand;
+                opponentName = "Computer";
+                actorName = "Player";
+            }
+            else
             {
-                activeColor = playedByPlayer ? "BLUE" : pickColor(computerHand);
-                for (int i = 0; i < 4; i++) 
+                opponentHand = playerHand;
+                opponentName = "Player";
+                actorName = "Computer";
+            }
+
+            if (playedCard instanceof SpecialCard)
+            {
+                SpecialCard special = (SpecialCard) playedCard;
+                String action = special.getAction();
+
+                if ("WILD".equals(action))
+                {
+                    activeColor = chooseWildColor(playedByPlayer);
+                    turnInfoLabel.setText(actorName + " played WILD (" + activeColor + ").");
+                }
+                else if ("DRAW FOUR".equals(action))
+                {
+                    activeColor = chooseWildColor(playedByPlayer);
+                    for (int i = 0; i < 4; i++)
+                    {drawCard(opponentHand);}
+                    grantsExtraTurn = true;
+                    turnInfoLabel.setText(actorName + " played +4 (" + activeColor + ")! " + opponentName + " draws 4.");
+                }
+                else if ("SKIP".equals(action) || "REVERSE".equals(action))
+                {
+                    grantsExtraTurn = true;
+                    turnInfoLabel.setText(actorName + " played " + action + "! " + opponentName + " is skipped.");
+                }
+                else if ("DRAW TWO".equals(action))
                 {
                     drawCard(opponentHand);
+                    drawCard(opponentHand);
+                    grantsExtraTurn = true;
+                    turnInfoLabel.setText(actorName + " played DRAW TWO! " + opponentName + " draws 2.");
                 }
-                grantsExtraTurn = true;
-                turnInfoLabel.setText(actorName + " played +4 (" + activeColor + ")! " + opponentName + " draws 4.");
-            } 
-            else if ("SKIP".equals(action) || "REVERSE".equals(action)) 
-            {
-                grantsExtraTurn = true;
-                turnInfoLabel.setText(actorName + " played " + action + "! " + opponentName + " is skipped.");
-            } 
-            else if ("DRAW TWO".equals(action)) 
-            {
-                drawCard(opponentHand);
-                drawCard(opponentHand);
-                grantsExtraTurn = true;
-                turnInfoLabel.setText(actorName + " played DRAW TWO! " + opponentName + " draws 2.");
             }
-        } 
-        else 
-        {
-            String actorName = playedByPlayer ? "Player" : "Computer";
-            turnInfoLabel.setText(actorName + " played " + playedCard + ".");
+            else
+            {turnInfoLabel.setText(actorName + " played " + playedCard + ".");}
         }
         return grantsExtraTurn;
     }
@@ -422,6 +446,7 @@ public class Uno extends Application
             }
             if (starter == null) 
             {starter = new NumberCard("RED", 0);}
+
             setTopCard(starter);
             playerTurnActive = true;
             gameOver = false;
