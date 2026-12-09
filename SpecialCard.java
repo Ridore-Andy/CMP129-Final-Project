@@ -1,7 +1,6 @@
 public class SpecialCard extends Card 
 {
     private final String action; // SKIP, REVERSE, DRAW_TWO, WILD, WILD_DRAW_FOUR
-
     public SpecialCard(String color, String action) 
     {
         super(isWildAction(action) ? "WILD" : color);
